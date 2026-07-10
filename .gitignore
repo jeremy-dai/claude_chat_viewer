@@ -1,0 +1,18 @@
+# Personal Claude export data — never commit
+conversations.json
+memories.json
+projects/*.json
+design_chats/*.json
+web/public/data/
+
+# Dependencies & build output
+web/node_modules/
+web/dist/
+
+# OS / editor
+.DS_Store
+*.log
+.env
+.env.*
+.vscode/
+.idea/

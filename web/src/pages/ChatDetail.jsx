@@ -1,0 +1,61 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import MarkdownView from "../components/MarkdownView.jsx";
+import { getConversation } from "../lib/api.js";
+import { formatDate, senderLabel } from "../lib/format.js";
+
+export default function ChatDetail() {
+  const { uuid } = useParams();
+  const [chat, setChat] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setChat(null);
+    getConversation(uuid)
+      .then(setChat)
+      .catch((err) => setError(err.message));
+  }, [uuid]);
+
+  if (error) return <div className="error">{error}</div>;
+  if (!chat) return <div className="loading">Loading conversation…</div>;
+
+  const visibleMessages = chat.messages.filter((message) => message.text);
+
+  return (
+    <>
+      <header className="page-header">
+        <div>
+          <Link to="/chats" className="badge">
+            ← Back to chats
+          </Link>
+          <h1 className="page-title">{chat.name || "Untitled"}</h1>
+          <p className="page-description">
+            Updated {formatDate(chat.updated_at || chat.created_at)} ·{" "}
+            {visibleMessages.length} messages with content
+          </p>
+        </div>
+      </header>
+
+      {visibleMessages.length === 0 ? (
+        <div className="panel empty-state">
+          This conversation has no readable message text in the export.
+        </div>
+      ) : (
+        <div className="message-list">
+          {visibleMessages.map((message) => (
+            <article
+              key={message.uuid}
+              className={`message message-${message.sender}`}
+            >
+              <div className="message-header">
+                <span className="message-sender">{senderLabel(message.sender)}</span>
+                <span className="message-time">{formatDate(message.created_at)}</span>
+              </div>
+              <MarkdownView content={message.text} />
+            </article>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
