@@ -2,8 +2,6 @@
 
 Local web app for browsing a Claude.ai data export: conversations, projects, memory, and design chats.
 
-**This repo does not include chat data.** Your export stays on your machine.
-
 ## Required data
 
 Place your Claude export files in the **repo root** (same level as `scripts/` and `web/`):
